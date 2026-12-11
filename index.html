@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cozy Corner</title>
+  <meta name="description" content="A cozy little corner where two friends live on their own, chat with you, and keep you company while you study. Seasons follow real life." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=9" />
+</head>
+<body>
+  <canvas id="cv" aria-label="A cozy room where two little friends live"></canvas>
+  <div id="bubbles"></div>
+
+  <!-- top-left: clock + scenes -->
+  <header class="hud">
+    <div class="card clock">
+      <div class="clk-time"><b id="clkTime">00:00</b><span id="clkSec">:00</span></div>
+      <div class="clk-meta"><span id="clkCity"></span><span id="clkSeason"></span><span id="clkTod"></span></div>
+    </div>
+    <nav class="card tabs" id="tabs">
+      <button data-scene="study">📚 study</button>
+      <button data-scene="cafe">☕ café</button>
+      <button data-scene="garden">🌳 garden</button>
+      <button data-scene="kitchen">🍪 kitchen</button>
+    </nav>
+    <!-- Snoopy TV -->
+    <section class="tv" id="tv">
+      <div class="tv-head">
+        <span>📺 snoopy tv</span>
+        <span class="icons"><button id="tvListBtn" title="Episodes" aria-label="Episodes">☰</button><button id="tvBig" title="Bigger" aria-label="Bigger">⤢</button><button id="tvMin" title="Minimize" aria-label="Minimize">▾</button></span>
+      </div>
+      <div class="tv-body">
+        <div class="tv-screen">
+          <div id="tvPlayer"></div>
+          <button class="tv-off" id="tvOff"><b>SNOOPY TV</b><small>press to turn on</small></button>
+        </div>
+        <div class="tv-info"><b id="tvTitle"></b><small id="tvBy"></small></div>
+        <div class="tv-ctrl">
+          <button data-ch="snoopy">snoopy</button><button data-ch="molang">molang</button><button data-ch="mine">mine</button>
+          <span class="sp"></span>
+          <button id="tvPrev" aria-label="Previous">◀</button><button id="tvPlay" aria-label="Play">▶</button><button id="tvNext" aria-label="Next">▶▶</button><button id="tvAdd" title="Add a YouTube link" aria-label="Add a YouTube link">+</button>
+        </div>
+        <ul class="list" id="tvList"></ul>
+      </div>
+    </section>
+  </header>
+
+  <!-- settings -->
+  <button class="gear" id="gear" title="Settings" aria-label="Settings">⚙</button>
+  <div class="card panel" id="panel" hidden>
+    <div class="panel-head"><h3>settings</h3><button id="panelClose" aria-label="Close">✕</button></div>
+    <div class="row"><label>time</label><div class="seg" data-key="time"><button data-v="auto">auto</button><button data-v="dawn">dawn</button><button data-v="day">day</button><button data-v="dusk">dusk</button><button data-v="night">night</button></div></div>
+    <div class="row"><label>season</label><div class="seg" data-key="season"><button data-v="auto">auto</button><button data-v="winter">❄ winter</button><button data-v="spring">🌸 spring</button><button data-v="summer">☀ summer</button><button data-v="autumn">🍂 autumn</button></div></div>
+    <div class="row"><label>weather</label><div class="seg" data-key="weather"><button data-v="auto">auto</button><button data-v="clear">clear</button><button data-v="rain">rain</button><button data-v="snow">snow</button></div></div>
+    <div class="row"><label>where</label><div class="seg" data-key="hemi"><button data-v="auto">auto</button><button data-v="north">north half</button><button data-v="south">south half</button></div></div>
+    <div class="row"><label>glasses</label><div class="seg" id="glassesSeg"><button data-g="round">🕶 round</button><button data-g="heart">💗 heart</button><button data-g="star">⭐ star</button><button data-g="tortoise">🤎 tortoise</button></div></div>
+    <div class="row"><label>chatting</label><div class="seg" data-key="chat"><button data-v="chatty">chatty</button><button data-v="normal">normal</button><button data-v="quiet">quiet</button><button data-v="off">off</button></div></div>
+    <div class="row"><label>sounds</label><div class="seg" data-key="sound"><button data-v="true">on</button><button data-v="false">off</button></div><input id="vol" type="range" min="0" max="1" step="0.05" aria-label="Volume" /></div>
+    <p class="note" id="autoNote"></p>
+  </div>
+
+  <!-- right column: study timer + jazz radio -->
+  <aside class="right">
+    <section class="card study" id="study">
+      <div class="study-head">
+        <span>✏ study timer</span>
+        <span class="icons">
+          <button id="stGear" title="Timer settings" aria-label="Timer settings">⚙</button>
+          <button id="stSound" title="Chime on/off" aria-label="Chime on/off">🔔</button>
+          <button id="stToggle" title="Minimize" aria-label="Minimize">▾</button>
+        </span>
+      </div>
+      <div class="st-settings" id="stSettings" hidden>
+        <div class="presets">
+          <button data-preset="25,5,15">25 / 5</button><button data-preset="50,10,20">50 / 10</button><button data-preset="90,15,30">90 / 15</button>
+        </div>
+        <label>focus <span><button data-step="focus,-5">−</button><input id="stInFocus" type="number" min="1" max="180" /><button data-step="focus,5">+</button></span> min</label>
+        <label>break <span><button data-step="short,-1">−</button><input id="stInShort" type="number" min="1" max="60" /><button data-step="short,1">+</button></span> min</label>
+        <label>long break <span><button data-step="long,-5">−</button><input id="stInLong" type="number" min="1" max="90" /><button data-step="long,5">+</button></span> min</label>
+        <button class="done-btn" id="stSave">done</button>
+      </div>
+      <div class="study-body">
+        <div class="st-mode" id="stMode">FOCUS</div>
+        <div class="st-time" id="stTime">25:00</div>
+        <div class="st-dots" id="stDots"><i></i><i></i><i></i><i></i></div>
+        <div class="st-btns"><button id="stStart" class="primary">start</button><button id="stReset">reset</button><button id="stSkip">skip</button></div>
+        <div class="st-stats" id="stStats"></div>
+      </div>
+    </section>
+
+    <section class="card radio" id="radio">
+      <div class="radio-head">
+        <span>🎷 jazz radio</span>
+        <span class="icons"><button id="rdListBtn" title="Song list" aria-label="Song list">☰</button><button id="rdMin" title="Minimize" aria-label="Minimize">▾</button></span>
+      </div>
+      <div class="radio-body">
+        <div class="radio-now"><div class="vinyl"></div><div><b id="rdNow">—</b><small id="rdArtist"></small></div></div>
+        <div class="radio-vid" id="rdVid" hidden><div id="rdPlayer"></div></div>
+        <div class="radio-ctrl"><button id="rdPrev" aria-label="Previous">⏮</button><button id="rdPlay" class="primary" aria-label="Play">▶</button><button id="rdNext" aria-label="Next">⏭</button></div>
+        <ul class="list" id="rdList"></ul>
+      </div>
+    </section>
+  </aside>
+
+  <div class="hint" id="hint"></div>
+  <footer>Fan project · Snoopy &amp; Peanuts © Peanuts Worldwide · Molang © Millimages · TV and music are embedded from official YouTube channels · the two characters here are original</footer>
+
+  <script src="js/world.js?v=9"></script>
+  <script src="js/paint.js?v=9"></script>
+  <script src="js/scenes.js?v=9"></script>
+  <script src="js/chars.js?v=9"></script>
+  <script src="js/talk.js?v=9"></script>
+  <script src="js/study.js?v=9"></script>
+  <script src="js/media.js?v=9"></script>
+  <script src="js/sound.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
+</body>
+</html>
