@@ -86,7 +86,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: none; backgroun
 /* ---------- right column ---------- */
 .right { position: fixed; right: 16px; top: 72px; width: 260px; display: flex; flex-direction: column; gap: 12px; z-index: 5; }
 .study, .radio { padding: 10px 14px 12px; }
-.study-head, .radio-head, .tv-head { display: flex; justify-content: space-between; align-items: center; font: 20px var(--hand); }
+.study-head, .radio-head { display: flex; justify-content: space-between; align-items: center; font: 20px var(--hand); }
 .icons { display: flex; gap: 2px; }
 .icons button { width: 28px; height: 28px; border-radius: 8px; font-size: 15px; }
 .icons button:hover, .icons button.on { background: var(--paper2); }
@@ -130,7 +130,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: none; backgroun
 .radio-vid iframe { width: 100%; height: 126px; }
 .radio-ctrl { display: flex; justify-content: center; gap: 8px; }
 .list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 0; overflow: auto; transition: max-height 0.3s; }
-.radio.open .list, .tv.open .list { max-height: 220px; }
+.radio.open .list { max-height: 220px; }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 10px; cursor: pointer; }
 .list li:hover { background: var(--paper2); }
 .list li.on { background: #ffe3eb; }
@@ -139,30 +139,6 @@ button { font: inherit; color: inherit; cursor: pointer; border: none; backgroun
 .list li em { font-style: normal; }
 .list li.add b { color: var(--pink); }
 .radio.min .radio-body { display: none; }
-
-/* ---------- Snoopy TV ---------- */
-.tv {
-  width: 300px; padding: 10px 14px 12px;
-  background: #e9b44c; border: 2.5px solid var(--ink); border-radius: 22px; box-shadow: var(--shadow);
-  transition: width 0.3s;
-}
-.tv.big { width: min(640px, calc(100vw - 32px)); }
-.tv-screen { position: relative; margin-top: 6px; border-radius: 16px; overflow: hidden; border: 3px solid var(--ink); background: #1c1a22; aspect-ratio: 16 / 9; line-height: 0; }
-.tv-screen iframe, #tvPlayer { width: 100%; height: 100%; }
-.tv-off { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff8ee; background: radial-gradient(circle at 50% 40%, #3a3550, #1c1a22); }
-.tv-off b { font: 30px var(--hand); letter-spacing: 2px; }
-.tv-off small { font: 17px var(--hand); opacity: 0.75; line-height: 1; }
-.tv-off:hover b { color: #ffe27a; }
-.tv-info { margin-top: 6px; }
-.tv-info b { display: block; font: 18px/1.1 var(--hand); }
-.tv-info small { font: 15px var(--hand); color: #5a4038; }
-.tv-ctrl { display: flex; align-items: center; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
-.tv-ctrl button { font: 16px var(--hand); padding: 2px 9px; border: 2px solid var(--ink); border-radius: 10px; background: #fff8ee; }
-.tv-ctrl button.on { background: var(--ink); color: #fff8ee; }
-.tv-ctrl .sp { flex: 1; }
-.tv .list { background: #fff8ee; border-radius: 12px; }
-.tv.min .tv-body { display: none; }
-.tv.min { width: 170px; padding-bottom: 8px; }
 
 .hint {
   position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 4;
@@ -177,7 +153,6 @@ footer {
 @media (max-width: 900px) {
   .right { width: 220px; }
   .st-time { font-size: 44px; }
-  .tv { width: 260px; }
   .hint { display: none; }
   footer { max-width: 60vw; }
 }
@@ -187,6 +162,5 @@ footer {
   .tabs button { font-size: 16px; padding: 4px 7px; }
   .right { right: 8px; top: auto; bottom: 34px; width: 190px; }
   .gear { top: 8px; right: 8px; }
-  .tv:not(.min) { width: calc(100vw - 16px); }
   .radio:not(.min) .list { max-height: 0; }
 }

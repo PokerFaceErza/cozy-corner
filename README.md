@@ -11,10 +11,9 @@ A cozy little corner where two friends live on their own:
 - Go and Baron live on their own: reading, napping, dancing, baking, skating, swinging, riding on each other's heads
 - They chat with you (in English): how are you, coffee breaks, stretch, drink water, go to sleep
 - Click them for hearts; poke them too much and they get annoyed ("Go study!")
-- Study timer (pomodoro) with adjustable times, jazz radio, and Snoopy TV with videos from the official channels
+- Study timer (pomodoro) with adjustable times and a jazz radio
 - Soft ambient sounds made in the browser (fire, rain, wind, café, birds)
 
 Plain HTML, CSS and JavaScript; no build step. Open `index.html` or serve the folder.
 
-Fan project. Go and Baron are original characters. Snoopy & Peanuts © Peanuts Worldwide, Molang © Millimages;
-the TV videos and the music are embedded from their official YouTube channels.
+Go and Baron are original characters. The music is embedded from the artists' official YouTube channels.

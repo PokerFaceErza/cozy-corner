@@ -1,4 +1,4 @@
-// ============ MEDIA: jazz radio + Snoopy TV (YouTube embeds from official channels) ============
+// ============ MEDIA: jazz radio (YouTube embeds from official channels) ============
 const YTL = (() => {
   let ready = false, loading = false;
   const q = [];
@@ -81,7 +81,6 @@ const radio = (() => {
     idx = (i + songs.length) % songs.length;
     const id = songs[idx].id;
     el("rdVid").hidden = false;
-    tv.pause();
     if (!ready) { pending = id; load(); render(); return; }
     player.loadVideoById(id); playing = true; render();
   }
@@ -93,7 +92,7 @@ const radio = (() => {
         events: {
           onReady: () => { ready = true; if (pending) { player.playVideo(); playing = true; render(); } },
           onStateChange: (e) => {
-            if (e.data === 1) { playing = true; tv.pause(); }
+            if (e.data === 1) playing = true;
             if (e.data === 2) playing = false;
             if (e.data === 0) { playing = false; play(idx + 1); }
             render();
@@ -112,101 +111,4 @@ const radio = (() => {
   el("rdMin").onclick = () => el("radio").classList.toggle("min");
   render();
   return { play, toggle, pause, isPlaying: () => playing, reorder() { if (!player) { songs = [...bySeason(JAZZ.map((s) => ({ ...s }))), ...extra]; render(); } } };
-})();
-
-// ---------------- Snoopy TV ----------------
-// Only uploads from the official channels (Apple TV, the official Snoopy and Molang channels).
-const CHANNELS = {
-  snoopy: {
-    name: "SNOOPY",
-    list: [
-      { title: "Cozy Winter Ambiance", by: "Apple TV · The Snoopy Show", id: "QF_HxpwthKY", season: "winter" },
-      { title: "Winter Wonderland Adventure", by: "Snoopy · official channel", id: "J2GAAN24TUc", season: "winter" },
-      { title: "Celestial Camping Ambience", by: "Apple TV · Camp Snoopy", id: "5_LdIqumetw", season: "summer" },
-      { title: "Surf's Up Snoopy", by: "Apple TV · The Snoopy Show", id: "BcxKk71AC2w", season: "summer" },
-      { title: "Cosy Movie Nights", by: "Snoopy · official channel", id: "zOltIwYGNhs" },
-      { title: "The Big Celebration", by: "Snoopy · official channel", id: "EuKWcYw8_mQ" },
-    ],
-  },
-  molang: {
-    name: "MOLANG",
-    list: [
-      { title: "Molang Builds a Snowman!", by: "Molang · official channel", id: "Ho4o4rN9i-U", season: "winter" },
-      { title: "Snowball Fight with Best Friends!", by: "Molang · official channel", id: "06XfzzvN50A", season: "winter" },
-      { title: "The Perfect Summer Chill Day", by: "Molang · official channel", id: "Osz9eZuIHn4", season: "summer" },
-      { title: "Cutest Best Friend Moments", by: "Molang · official channel", id: "G4ErvaYtnVw" },
-    ],
-  },
-  mine: { name: "MY LINKS", list: JSON.parse(localStorage.getItem("cz-tv") || "[]") },
-};
-
-const tv = (() => {
-  const el = (id) => document.getElementById(id);
-  let ch = "snoopy", idx = 0, player = null, ready = false, playing = false, pending = null;
-  const list = () => (ch === "mine" ? CHANNELS.mine.list : bySeason(CHANNELS[ch].list.slice()));
-
-  function render() {
-    document.querySelectorAll("[data-ch]").forEach((b) => b.classList.toggle("on", b.dataset.ch === ch));
-    const L = list(), cur = L[idx];
-    el("tvTitle").textContent = cur ? cur.title : ch === "mine" ? "add a YouTube link with +" : "—";
-    el("tvBy").textContent = cur ? cur.by || "" : "";
-    el("tvList").innerHTML = "";
-    L.forEach((v, i) => {
-      const li = document.createElement("li"); li.className = i === idx ? "on" : "";
-      li.innerHTML = `<b>${esc(v.title)}</b><small>${esc(v.by || "")}</small>`;
-      li.onclick = () => play(i);
-      el("tvList").appendChild(li);
-    });
-    el("tv").classList.toggle("on", !!player);
-    el("tvPlay").textContent = playing ? "❚❚" : "▶";
-  }
-  function play(i) {
-    const L = list();
-    if (!L.length) return add();
-    idx = (i + L.length) % L.length;
-    radio.pause();
-    el("tvOff").hidden = true;
-    if (!ready) { pending = L[idx].id; load(); render(); return; }
-    player.loadVideoById(L[idx].id); playing = true; render();
-  }
-  function load() {
-    YTL.load(() => {
-      player = new YT.Player("tvPlayer", {
-        width: 320, height: 180, videoId: pending,
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
-        events: {
-          onReady: () => { ready = true; player.playVideo(); playing = true; render(); },
-          onStateChange: (e) => {
-            if (e.data === 1) { playing = true; radio.pause(); }
-            if (e.data === 2) playing = false;
-            if (e.data === 0) { playing = false; play(idx + 1); }
-            render();
-          },
-          onError: () => setTimeout(() => play(idx + 1), 600),
-        },
-      });
-    });
-  }
-  function add() {
-    const u = prompt("Paste a YouTube link to watch on the TV:");
-    if (!u) return;
-    if (!ytId(u)) return alert("That doesn't look like a YouTube link.");
-    const title = prompt("A name for it:", "My video") || "My video";
-    CHANNELS.mine.list.push({ title, by: "added by you", id: ytId(u) });
-    localStorage.setItem("cz-tv", JSON.stringify(CHANNELS.mine.list));
-    ch = "mine"; play(CHANNELS.mine.list.length - 1);
-  }
-  function pause() { if (player && playing) player.pauseVideo(); }
-  document.querySelectorAll("[data-ch]").forEach((b) => (b.onclick = () => { ch = b.dataset.ch; idx = 0; play(0); }));
-  el("tvPlay").onclick = () => { if (!player) return play(idx); playing ? player.pauseVideo() : player.playVideo(); };
-  el("tvOff").onclick = () => play(idx);
-  el("tvPrev").onclick = () => play(idx - 1);
-  el("tvNext").onclick = () => play(idx + 1);
-  el("tvAdd").onclick = add;
-  el("tvBig").onclick = () => el("tv").classList.toggle("big");
-  el("tvMin").onclick = () => el("tv").classList.toggle("min");
-  el("tvListBtn").onclick = () => el("tv").classList.toggle("open");
-  if (innerWidth < 1100 || innerHeight < 760) el("tv").classList.add("min"); // small screens: start folded
-  render();
-  return { pause, play, isPlaying: () => playing };
 })();
